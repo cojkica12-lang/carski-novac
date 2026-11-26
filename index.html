@@ -61,6 +61,14 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,label:focus-within{o
 .gal figcaption{padding:8px 12px;font-size:12px;color:var(--mu)}.gal figcaption a{color:var(--ac)}
 #zm img.fit{width:auto;max-width:100%;max-height:100%;object-fit:contain;margin:auto}
 .lang{display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px}.lang button{padding:4px 12px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);color:var(--mu);font:inherit;font-size:13px;cursor:pointer}.lang button.on{color:var(--tx);border-color:var(--ac)}
+
+.hero{margin:6px 0 14px;text-align:center}
+.medal{position:relative;width:min(100%,340px);aspect-ratio:1/1;margin:0 auto;background:radial-gradient(circle at 50% 46%,var(--sf),var(--bg) 72%)}
+.medal .bust{position:absolute;left:19.33%;top:15.33%;width:61.33%;height:61.33%;border-radius:50%;object-fit:cover;object-position:center 22%;background:#8d7a58;filter:grayscale(.35) sepia(.3) contrast(1.05);display:grid;place-items:center;color:#f3e6c4;font:600 40px Georgia,serif}
+.medal svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .yrs{margin:2px 0 0;color:var(--mu);font-size:14px}
+.hero .bio{margin:12px 0 0;font:16px/1.55 "Iowan Old Style",Palatino,Georgia,serif;text-align:left}
+.hero .cap{margin:6px 0 0;font-size:11px;color:var(--mu)}.hero .cap a{color:var(--ac)}
 </style></head><body><main>
 <div id="home"><div class="lang" id="lang"></div><h1>Roman Coin Identifier</h1>
 <p class="sub" id="intro">Uporedi svoj nalaz s carevima od Avgusta do Teodosija. Za careve 3. veka (Valerijan do Florijan) tu su i tabele iz kataloga RIC V.1 iz 1927.</p>
@@ -77,6 +85,8 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,label:focus-within{o
 </main>
 <script src="images.js"></script>
 <script src="baza.js"></script>
+<script src="bio.js"></script>
+<script src="bista.js"></script>
 <script>
 const E=[
 ["Karakala","Caracalla","198–217",1,"Namrgođeno lice, kratka kosa. Uveo antonijan 215. godine.","ANTONINVS PIVS AVG"],
@@ -162,7 +172,7 @@ const sub=e=>LANG==="sr"?e[1]+", "+e[2]:yr(e);
 const NOMX={"en": {"aureus": "Aureus", "antoninijan": "Antoninianus", "denarij": "Denarius", "sestercij": "Sestertius", "dupondije": "Dupondius", "as": "As", "follis": "Follis", "solidus": "Solidus", "siliqua": "Siliqua", "centenionalis": "Centenionalis", "argenteus": "Argenteus", "cistophorus": "Cistophorus", "quadrans": "Quadrans", "quinarius": "Quinarius"}, "sr": {"aureus": "Aureus", "antoninijan": "Antoninijan", "denarij": "Denarijus", "sestercij": "Sestercijus", "dupondije": "Dupondijus", "as": "As", "follis": "Follis", "solidus": "Solidus", "siliqua": "Siliqua", "centenionalis": "Centenionalis", "argenteus": "Argenteus", "cistophorus": "Kistofor", "quadrans": "Kvadrans", "quinarius": "Kvinarijus"}};
 const nomn=n=>NOMX[LANG][n]||n;
 const cntw=n=>LANG==="sr"?(n%10===1&&n%100!==11?"slika":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"slike":"slika")):(n===1?"image":"images");
-function credits(){$("crl").innerHTML=Object.keys(IMG).map(k=>IMG[k].map(x=>`<p><b>${k}</b>: ${x[1]} · <a href="${x[2]}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`).join("")).join("")+"<p>"+t("cr1")+"</p><p>"+t("cr2")+"</p>"}
+function credits(){$("crl").innerHTML=Object.keys(IMG).map(k=>IMG[k].map(x=>`<p><b>${k}</b>: ${x[1]} · <a href="${x[2]}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`).join("")).join("")+bustCredits()+"<p>"+t("cr1")+"</p><p>"+t("cr2")+"</p>"}
 function applyLang(){document.documentElement.lang=LANG;document.title=t("title");
 $("intro").textContent=t("intro");$("q").placeholder=t("search");$("q").setAttribute("aria-label",t("searchl"));$("srcs").textContent=t("srcs");
 $("zm").querySelector("img").alt=t("zoomalt");
@@ -308,11 +318,32 @@ function noms(e){const b=(typeof BAZA!=="undefined"&&BAZA[e[1]])||{};return NORD
 function nav(v,car,nom){S.v=v;S.car=car;S.nom=nom||null;history.pushState({v:v,car:car,nom:S.nom},"");render();window.scrollTo(0,0)}
 window.addEventListener("popstate",ev=>{const st=ev.state||{v:0};S.v=st.v||0;S.car=st.car;S.nom=st.nom||null;render()});
 history.replaceState({v:0},"");
+
+/* ===== Medaljon cara i biografija ===== */
+T.photo=["Bust photo","Fotografija biste"];
+const bioOf=e=>{const b=(typeof BIO!=="undefined"&&BIO[e[1]])||null;return b?b[LANG==="sr"?0:1]:""};
+const bustOf=e=>(typeof BISTA!=="undefined"&&BISTA[e[1]])||null;
+function bustCredits(){if(typeof BISTA==="undefined")return "";return Object.keys(BISTA).map(k=>{const x=BISTA[k];return `<p><b>${esc(k)}</b> (${t("photo").toLowerCase()}): ${esc(x.a)} · ${esc(x.l)} · <a href="${esc(x.u)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`}).join("")}
+function wreath(){const cx=150,cy=138,R=106;let o="";
+for(const s of [-1,1])for(let i=0;i<14;i++){const th=(16+i*10.4)*Math.PI/180,x=cx+s*R*Math.sin(th),y=cy+R*Math.cos(th),
+ang=Math.atan2(-Math.sin(th),s*Math.cos(th))*180/Math.PI,k=1-i*.035;
+[[26,"#7a3a33",6],[-26,"#652c27",-5]].forEach(([d,c,off])=>{const px=x+s*off*Math.sin(th),py=y+off*Math.cos(th);o+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(15*k).toFixed(1)}" ry="${(5.6*k).toFixed(1)}" fill="${c}" stroke="#3f1a17" stroke-width=".8" transform="rotate(${(ang+d).toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`})}
+return o}
+function medal(e){const b=bustOf(e),fb=thumbUrl(e),src=b?"bista/"+b.f:fb;
+const txt=(nm(e)+"  ·  "+yr(e)).toUpperCase(),fs=Math.max(9,Math.min(16,225/(txt.length*.68)));
+const img=src?`<img class="bust" src="${esc(src)}" data-fb="${esc(fb)}" alt="${esc(nm(e))}" onerror="this.onerror=null;if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0)this.src=this.dataset.fb;else this.style.visibility='hidden'">`:`<div class="bust">${esc(nm(e)[0])}</div>`;
+return `<div class="medal">${img}<svg viewBox="0 0 300 300" aria-hidden="true">${wreath()}
+<circle cx="150" cy="138" r="94" fill="none" stroke="#b78a3c" stroke-width="6"/><circle cx="150" cy="138" r="91" fill="none" stroke="#5b3d12" stroke-width="1.5"/>
+<path d="M30 238 Q150 270 270 238 L262 250 L270 262 Q150 294 30 262 L38 250 Z" fill="#8a6a2a" stroke="#4a3510" stroke-width="1.5"/>
+<path id="rb" d="M44 255 Q150 287 256 255" fill="none"/>
+<text font-family="Georgia,serif" font-weight="700" font-size="${fs.toFixed(1)}" fill="#f6ecd0" text-anchor="middle" letter-spacing=".6"><textPath href="#rb" startOffset="50%">${esc(txt)}</textPath></text></svg></div>`}
+function hero(e){const b=bustOf(e),bi=bioOf(e);
+return `<div class="hero">${medal(e)}<p class="yrs">${sub(e)}</p>${bi?`<p class="bio">${esc(bi)}</p>`:""}${b?`<p class="cap">${t("photo")}: ${esc(b.a)} · ${esc(b.l)} · <a href="${esc(b.u)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:""}</div>`}
 function scrHTML(){
 const e=E.find(x=>x.id===S.car);if(!e)return "";
 const bar=`<div class="bar"><button class="bk" data-a="bk">${t("back")}</button><h2>${S.v===2?nomn(S.nom):nm(e)}</h2></div>`;
 if(S.v===1){const ns=noms(e);
-return bar+`<p class="sub">${sub(e)}</p>`+(ns.length?ns.map(([n,l])=>`<article class="c"><button class="h" data-a="nm" data-n="${n}"><span class="av"><img src="${bp(e,n,l[0].f)}" alt=""></span><span class="hd"><b>${nomn(n)}</b><i>${l.length} ${cntw(l.length)}</i></span><span class="bd">›</span></button></article>`).join(""):`<p class="sub">${t("nonomimg")}</p>`)+detail(e,e.id)}
+return bar+hero(e)+(ns.length?ns.map(([n,l])=>`<article class="c"><button class="h" data-a="nm" data-n="${n}"><span class="av"><img src="${bp(e,n,l[0].f)}" alt=""></span><span class="hd"><b>${nomn(n)}</b><i>${l.length} ${cntw(l.length)}</i></span><span class="bd">›</span></button></article>`).join(""):`<p class="sub">${t("nonomimg")}</p>`)+detail(e,e.id)}
 const l=((typeof BAZA!=="undefined"&&BAZA[e[1]])||{})[S.nom]||[];
 return bar+`<p class="sub">${nm(e)}, ${e[1]}</p><div class="gal">`+l.map(x=>{const u=bp(e,S.nom,x.f);return `<figure><img src="${u}" loading="lazy" data-a="zi" data-src="${u}" alt="${esc(nm(e))}, ${nomn(S.nom)}"><figcaption>${x.u?`${esc(x.a)} · ${esc(x.l)} · <a href="${esc(x.u)}" target="_blank" rel="noopener">${x.u.includes("wikimedia")?"Wikimedia Commons":"OCRE"}</a>`:t("test")}</figcaption></figure>`}).join("")+`</div><p class="sub" style="margin-top:12px">${t("tapzoom")}</p>`}
 render();
