@@ -72,6 +72,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,label:focus-within{o
 </style></head><body><main>
 <div id="home"><div class="lang" id="lang"></div><h1>Roman Coin Identifier</h1>
 <p class="sub" id="intro">Uporedi svoj nalaz s carevima od Avgusta do Teodosija. Za careve 3. veka (Valerijan do Florijan) tu su i tabele iz kataloga RIC V.1 iz 1927.</p>
+<a id="roads" href="putevi.html" style="display:block;margin:0 0 12px;padding:10px 14px;border:1px solid var(--ac);border-radius:10px;color:var(--tx);text-decoration:none;text-align:center;font-weight:600"></a>
 <div class="mine" id="mine"></div>
 <div id="res"></div>
 <input type="search" id="q" placeholder="Search emperor or letters from the legend" aria-label="Search">
@@ -174,7 +175,7 @@ const nomn=n=>NOMX[LANG][n]||n;
 const cntw=n=>LANG==="sr"?(n%10===1&&n%100!==11?"slika":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"slike":"slika")):(n===1?"image":"images");
 function credits(){$("crl").innerHTML=Object.keys(IMG).map(k=>IMG[k].map(x=>`<p><b>${k}</b>: ${x[1]} · <a href="${x[2]}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`).join("")).join("")+bustCredits()+"<p>"+t("cr1")+"</p><p>"+t("cr2")+"</p>"}
 function applyLang(){document.documentElement.lang=LANG;document.title=t("title");
-$("intro").textContent=t("intro");$("q").placeholder=t("search");$("q").setAttribute("aria-label",t("searchl"));$("srcs").textContent=t("srcs");
+$("intro").textContent=t("intro");$("roads").textContent=LANG==="sr"?"🗺️ Rimski putevi (mapa)":"🗺️ Roman roads (map)";$("q").placeholder=t("search");$("q").setAttribute("aria-label",t("searchl"));$("srcs").textContent=t("srcs");
 $("zm").querySelector("img").alt=t("zoomalt");
 $("lang").innerHTML=["en","sr"].map(l=>`<button data-a="lg" data-n="${l}" class="${LANG===l?"on":""}">${l.toUpperCase()}</button>`).join("")+(location.hash==="#admin"?`<button data-a="build">Build</button>`:"");credits()}
 const Y=e=>{const m=e[2].match(/\d+/);return(/pre n\.e\./.test(e[2])?-1:1)*+m[0]};
