@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roman Coin Identifier</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#141c1a">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eceee8;--sf:#fbfbf7;--tx:#1c2825;--mu:#5d6b66;--ac:#2d7a6a;--br:#9a6a2a;--ln:#d3d8d0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c1a;--sf:#1e2927;--tx:#e6ede8;--mu:#93a49d;--ac:#6cc2ae;--br:#d1a05f;--ln:#2e3d39;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141c1a;--sf:#1e2927;--tx:#e6ede8;--mu:#93a49d;--ac:#6cc2ae;--br:#d1a05f;--ln:#2e3d39;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font:600 28px/1.15 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 4px;letter-spacing:.01em}
+.sub{color:var(--mu);margin:0 0 18px;font-size:15px}
+.mine{display:flex;gap:14px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:16px}
+.mine .th{width:72px;height:72px;border-radius:50%;border:3px solid var(--br);background:var(--bg);flex:none;overflow:hidden;display:grid;place-items:center;color:var(--mu);font-size:12px;text-align:center}
+.mine img{width:100%;height:100%;object-fit:cover}
+.mine p{margin:0;font-size:14px;color:var(--mu)}.mine b{color:var(--tx);display:block;font-size:16px}
+.btn{display:inline-block;margin-top:6px;padding:7px 12px;border-radius:8px;background:var(--ac);color:var(--bg);font-size:14px;font-weight:600;cursor:pointer;border:0;text-decoration:none}
+.btn.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+input[type=file]{display:none}
+input[type=search]{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;margin-bottom:10px}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.f button{padding:7px 13px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.f button.on{background:var(--br);border-color:var(--br);color:var(--bg);font-weight:600}
+.cnt{color:var(--mu);font-size:13px;margin:10px 0}
+.c{background:var(--sf);border:1px solid var(--ln);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.h{display:flex;align-items:center;gap:12px;width:100%;padding:12px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.av{width:46px;height:46px;border-radius:50%;border:2px solid var(--br);flex:none;overflow:hidden;display:grid;place-items:center;font:600 20px Georgia,serif;color:var(--br)}
+.av img{width:100%;height:100%;object-fit:cover}
+.hd{flex:1;min-width:0}.hd b{display:block;font:600 18px/1.2 "Iowan Old Style",Palatino,Georgia,serif}.hd i{font-size:13px;color:var(--mu);font-style:normal}
+.bd{font-size:12px;color:var(--ac);text-align:right;max-width:84px}
+.d{padding:0 14px 14px;border-top:1px solid var(--ln)}
+.d p{margin:10px 0 0;font-size:15px}.d .lg{font:600 14px "Iowan Old Style",Georgia,serif;color:var(--br);letter-spacing:.04em}
+.st{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.st figure{margin:0;flex:none;width:130px;position:relative}
+.st img{width:130px;height:130px;object-fit:cover;border-radius:50%;border:2px solid var(--ln);display:block}
+.st figure.m img{border-color:var(--ac)}
+.st figcaption{text-align:center;font-size:12px;color:var(--mu);margin-top:4px}
+.x{position:absolute;top:0;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--tx);color:var(--bg);cursor:pointer;font-size:15px;line-height:1}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pl img{width:130px;height:180px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--ln);cursor:zoom-in}
+#zm{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;overflow:auto;padding:12px;justify-content:flex-start;align-items:flex-start;z-index:20}
+#zm img{width:min(170vw,1100px);max-width:none;background:#fff}
+.ty{margin:6px 0;padding-left:18px;font-size:13px;line-height:1.45}.ty li{margin-bottom:3px}
+#t{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;max-width:90%}
+button:focus-visible,.btn:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+.cr{margin-top:22px;font-size:13px;color:var(--mu)}.cr summary{cursor:pointer;font-weight:600}.cr p{margin:6px 0}.cr a{color:var(--ac)}
+
+.av img{object-position:left center}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.bar h2{font:600 24px/1.15 "Iowan Old Style",Palatino,Georgia,serif;margin:0}
+.bk{padding:8px 14px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;font-size:15px;cursor:pointer}
+.gal{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+.gal figure{margin:0;background:var(--sf);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.gal img{display:block;width:100%;height:auto;background:#fff;cursor:zoom-in}
+.gal figcaption{padding:8px 12px;font-size:12px;color:var(--mu)}.gal figcaption a{color:var(--ac)}
+#zm img.fit{width:auto;max-width:100%;max-height:100%;object-fit:contain;margin:auto}
+.lang{display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px}.lang button{padding:4px 12px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);color:var(--mu);font:inherit;font-size:13px;cursor:pointer}.lang button.on{color:var(--tx);border-color:var(--ac)}
+
+.hero{margin:6px 0 14px;text-align:center}
+.medal{position:relative;width:min(100%,340px);aspect-ratio:1/1;margin:0 auto;background:radial-gradient(circle at 50% 46%,var(--sf),var(--bg) 72%)}
+.medal .bust{position:absolute;left:19.33%;top:15.33%;width:61.33%;height:61.33%;border-radius:50%;object-fit:cover;object-position:center 22%;background:#8d7a58;filter:grayscale(.35) sepia(.3) contrast(1.05);display:grid;place-items:center;color:#f3e6c4;font:600 40px Georgia,serif}
+.medal svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .yrs{margin:2px 0 0;color:var(--mu);font-size:14px}
+.hero .bio{margin:12px 0 0;font:16px/1.55 "Iowan Old Style",Palatino,Georgia,serif;text-align:left}
+.hero .cap{margin:6px 0 0;font-size:11px;color:var(--mu)}.hero .cap a{color:var(--ac)}
+</style></head><body><main>
+<div id="home"><div class="lang" id="lang"></div><h1>Roman Coin Identifier</h1>
+<p class="sub" id="intro">Uporedi svoj nalaz s carevima od Avgusta do Teodosija. Za careve 3. veka (Valerijan do Florijan) tu su i tabele iz kataloga RIC V.1 iz 1927.</p>
+<div class="mine" id="mine"></div>
+<div id="res"></div>
+<input type="search" id="q" placeholder="Search emperor or letters from the legend" aria-label="Search">
+<div class="f" id="f"></div>
+<div class="cnt" id="cnt"></div>
+<div id="list"></div>
+<details class="cr" id="cr"><summary id="srcs">Image sources</summary><div id="crl"></div></details></div>
+<div id="scr" hidden></div>
+<div id="t" role="status"></div>
+<div id="zm" data-a="zx"><img alt="Enlarged plate"></div>
+</main>
+<script src="images.js"></script>
+<script src="baza.js"></script>
+<script src="bio.js"></script>
+<script src="bista.js"></script>
+<script>
+const E=[
+["Karakala","Caracalla","198–217",1,"Namrgođeno lice, kratka kosa. Uveo antonijan 215. godine.","ANTONINVS PIVS AVG"],
+["Elagabal","Elagabalus","218–222",0,"Mladić okruglog lica, ponekad tanak brk. Srebrni antonijani.","IMP ANTONINVS PIVS AVG"],
+["Severan Aleksandar","Severus Alexander","222–235",0,"Mlad, mekog profila, kratka kosa.","IMP SEV ALEXANDER AVG"],
+["Maksimin Tračanin","Maximinus Thrax","235–238",0,"Ogromna vilica i izražena linija brade, čelo koje se spušta.","IMP MAXIMINVS PIVS AVG"],
+["Gordijan III","Gordian III","238–244",0,"Mladić pun u licu, okrugao profil.","IMP GORDIANVS PIVS FEL AVG"],
+["Filip I Arapin","Philip I","244–249",1,"Kratka brada, ozbiljno i mišićavo lice.","IMP M IVL PHILIPPVS AVG"],
+["Decije","Trajan Decius","249–251",1,"Naborano čelo, ostareo, grub izraz.","IMP C M Q TRAIANVS DECIVS AVG"],
+["Valerijan","Valerian I","253–260",2,"Starac s kratkom, gustom bradom.","IMP C P LIC VALERIANVS AVG"],
+["Galijen","Gallienus","253–268",0,"Uglavnom bez brade, uzak profil, dug nos; ponekad kratka brada.","IMP GALLIENVS AVG"],
+["Postum","Postumus","260–269",2,"Galsko carstvo, gusta brada, jak profil.","IMP C POSTVMVS PF AVG"],
+["Klaudije II Gotski","Claudius II","268–270",1,"Kratka brada, jak vrat, vojničko lice.","IMP CLAVDIVS AVG"],
+["Kvintil","Quintillus","270",1,"Veoma sličan bratu Klaudiju II; vladao samo nekoliko meseci.","IMP C M AVR CL QVINTILLVS AVG"],
+["Aurelijan","Aurelian","270–275",1,"Kratka brada, oštre crte, često uz Sunce na reversu.","IMP AVRELIANVS AVG"],
+["Tacit","Tacitus","275–276",2,"Starac s dugom, gustom bradom.","IMP C M CL TACITVS AVG"],
+["Prob","Probus","276–282",0,"Jaka vilica, kratka kosa; često šlem ili štit na aversu.","IMP C M AVR PROBVS P F AVG"],
+["Karin","Carinus","283–285",0,"Mlad, pun u obrazima.","M AVR CARINVS NOB CAES"],
+["Numerijan","Numerian","283–284",0,"Mladić, mekani i okrugli obrazi.","IMP C NVMERIANVS AVG"],
+["Teticije II","Tetricus II","273–274",0,"Dečak, često grubo kovan novac.","C PIV ESV TETRICVS CAES"],
+["Dioklecijan","Diocletian","284–305",1,"Četvrtasto lice, kratka brada, jaka linija vilice.","IMP C C VAL DIOCLETIANVS PF AVG"],
+["Maksimijan","Maximian","286–305",0,"Bikovski vrat, jaka vilica, grube crte.","IMP C M AVR VAL MAXIMIANVS PF AVG"],
+["Konstantin I","Constantine I","306–337",0,"Glatko lice i oštra linija brade. Kovao folise, ne antonijane.","IMP CONSTANTINVS PF AVG"],
+["Avgust","Augustus","27. pre n.e.–14.",0,"Idealizovan, večito mladalački profil, kratka kosa s kukicama.","CAESAR AVGVSTVS DIVI F"],
+["Tiberije","Tiberius","14–37",0,"Duguljast profil, kosa duga do vrata.","TI CAESAR DIVI AVG F AVGVSTVS"],
+["Kaligula","Caligula","37–41",0,"Mršavo lice, upale slepoočnice.","C CAESAR AVG GERMANICVS"],
+["Klaudije","Claudius","41–54",0,"Ostareo, mekano lice.","TI CLAVDIVS CAESAR AVG P M TR P IMP"],
+["Neron","Nero","54–68",0,"Debeo vrat, dvostruka brada, kovrdže.","NERO CAESAR AVG IMP"],
+["Galba","Galba","68–69",0,"Star, ćelav, kukast nos.","SER GALBA IMP CAESAR AVG"],
+["Oton","Otho","69",0,"Frizura nalik perici, retko sačuvan.","IMP M OTHO CAESAR AVG TR P"],
+["Vitelije","Vitellius","69",0,"Debelo lice, dvostruka brada.","A VITELLIVS GERMANICVS IMP"],
+["Vespazijan","Vespasian","69–79",0,"Naboran, ćelav, strog izraz.","IMP CAES VESPASIAN AVG"],
+["Tit","Titus","79–81",0,"Kovrdžava kosa, snažan vrat.","IMP T CAES VESPASIAN AVG"],
+["Domicijan","Domitian","81–96",0,"Mali nos, kovrdžava kosa.","IMP CAES DOMIT AVG GERM"],
+["Nerva","Nerva","96–98",0,"Ostareo, istaknut nos, upali obrazi.","IMP NERVA CAES AVG"],
+["Trajan","Trajan","98–117",0,"Ravna kosa na čelo, snažna vilica.","IMP CAES NERVA TRAIAN AVG GERM"],
+["Hadrijan","Hadrian","117–138",2,"Prvi car s bradom: kovrdže i kratka gusta brada.","HADRIANVS AVGVSTVS"],
+["Antonin Pije","Antoninus Pius","138–161",1,"Pravilan profil, kratka brada, miran izraz.","ANTONINVS AVG PIVS P P"],
+["Marko Aurelije","Marcus Aurelius","161–180",2,"Gusta kovrdžava brada, ozbiljan izraz.","IMP M ANTONINVS AVG"],
+["Lucije Ver","Lucius Verus","161–169",2,"Duga kovrdžava brada, bujna kosa.","IMP L AVREL VERVS AVG"],
+["Komod","Commodus","177–192",1,"Kovrdže i kratka brada; kasnije s lavljom kožom.","M COMMODVS ANTONINVS AVG"],
+["Pertinaks","Pertinax","193",2,"Starac, kovrdžava brada.","IMP CAES P HELV PERTIN AVG"],
+["Didije Julijan","Didius Julianus","193",1,"Kratko vladao, redak novac.","IMP CAES M DID SEVER IVLIAN AVG"],
+["Septimije Sever","Septimius Severus","193–211",2,"Račvasta brada, kovrdžava kosa.","L SEPT SEV PERT AVG IMP"],
+["Geta","Geta","209–211",0,"Mladić kratke kose, ponekad kratka brada.","P SEPT GETA PIVS AVG BRIT"],
+["Makrin","Macrinus","217–218",1,"Kratka brada, ozbiljan izraz.","IMP C M OPEL SEV MACRINVS AVG"],
+["Dijadumenijan","Diadumenian","217–218",0,"Dečak, cezar.","M OPEL ANT DIADVMENIAN CAES"],
+["Volusijan","Volusian","251–253",0,"Mlađi, okruglo lice.","IMP CAE C VIB VOLVSIANO AVG"],
+["Hostilijan","Hostilian","251",0,"Dečak, cezar.","C VALENS HOSTIL MES QVINTVS CAES"],
+["Herenije Etruščanin","Herennius Etruscus","251",0,"Mladić, crte slične ocu Deciju.","Q HER ETR MES DECIVS NOB C"],
+["Valerijan II","Valerian II","256–258",0,"Mladi cezar.","P LIC COR VALERIANVS CAES"],
+["Salonin","Saloninus","260",0,"Dečak, Galijenov sin.","P LIC COR SAL VALERIANVS N CAES"],
+["Viktorin","Victorinus","269–271",1,"Galsko carstvo, brkovi i kratka brada.","IMP C VICTORINVS PF AVG"],
+["Teticije I","Tetricus I","271–274",1,"Galsko carstvo, brkovi, često grub kov.","IMP C TETRICVS PF AVG"],
+["Karus","Carus","282–283",1,"Pun u obrazima, snažan vrat (proveri).","IMP C M AVR CARVS PF AVG"],
+["Karaus","Carausius","286–293",1,"Britanija, kratka brada.","IMP CARAVSIVS PF AVG"],
+["Alekt","Allectus","293–296",0,"Britanija, glatko lice.","IMP C ALLECTVS PF AVG"],
+["Konstancije I Hlor","Constantius I","293–306",0,"Glatko lice, uska vilica.","CONSTANTIVS NOB CAES"],
+["Galerije","Galerius","293–311",0,"Moćno lice, debeo vrat.","IMP C GAL VAL MAXIMIANVS PF AVG"],
+["Licinije I","Licinius I","308–324",0,"Glatko lice, strog izraz.","IMP LICINIVS PF AVG"],
+["Konstantin II","Constantine II","317–340",0,"Mlad, dijadema na glavi.","CONSTANTINVS IVN NOB C"],
+["Konstancije II","Constantius II","337–361",0,"Dijadema s biserima.","DN CONSTANTIVS PF AVG"],
+["Konstans","Constans","337–350",0,"Mlad, dijadema s biserima.","DN CONSTANS PF AVG"],
+["Julijan Otpadnik","Julian II","360–363",2,"Brada filozofa, jedini car s ovakvom bradom u 4. veku.","DN IVLIANVS PF AVG"],
+["Valentinijan I","Valentinian I","364–375",0,"Dijadema, uspravno lice.","DN VALENTINIANVS PF AVG"],
+["Valens","Valens","364–378",0,"Dijadema, okruglo lice.","DN VALENS PER F AVG"],
+["Gracijan","Gratian","367–383",0,"Mlad, dijadema.","DN GRATIANVS AVG"],
+["Teodosije I","Theodosius I","379–395",0,"Dijadema, krupne crte.","DN THEODOSIVS PF AVG"],
+["Florijan","Florian","276",1,"Vladao oko 3 meseca, sličan Tacitu (proveri).","IMP C M ANNIVS FLORIANVS AVG"]
+];
+const TY={"Tiberius": [["Aureus", "", "24", "DIVOS AVGVST DIVI F"], ["Aureus", "", "25", "PONTIF MAXIM"], ["As", "15", "34", "PONTIF"], ["Dupondius", "", "90", "PONTIF"], ["Dupondius", "22", "46", "TI CAESAR DIVIAVG F AVG TR POT XXIII"], ["Dupondius", "", "38", "CLEMENTIAE S-C"], ["Dupondius", "", "39", "DRVSVS"]], "Caligula": [["Denarius", "37", "8", "AGRIPPINA"], ["Sestertius", "37", "32", "ADLOCVT"], ["Sestertius", "40", "36", "DIVO AVG S-C"], ["As", "40", "50", "C-CAESAR DIVI- AVG-PRON-AVG-P-M"]], "Claudius": [["Aureus", "41", "7", "IMPER RECEPT"], ["Sestertius", "", "99", "SPES AVGVSTA"], ["As", "41", "95", "CONSTANTIAE AVGVSTI S-C"], ["Denarius", "46", "39", "PACIAVGVSTAE"], ["Denarius", "", "66", "CONSTANTIAE AVGVSTI"]], "Nero": [["Denarius", "51", "83", "NERO CLAVD CAES DRVSVS GEM PRINC IVVENT"], ["Aureus", "54", "3", "NERONI CLAVD DIVI F CAES AVG GERM IMPTR P"], ["Aureus", "55", "6", "AGRIPPAVG DIVICLAVD NERONIS CAES MATER"], ["Aureus", "59", "19", "PONTIF MAX TR PVICOS III P"], ["As", "63", "122", "PONTIF MAX TR POT IMP P P"], ["Aureus", "", "44", "AVGVSTVS AVGVSTA"], ["Aureus", "", "46", "AVGVSTVS GERMANICVS"], ["Sestertius", "64", "178", "AVG VSTI"]], "Galba": [["Denarius", "", "2", "HISPANIA"], ["Denarius", "", "155", "HISPANIA"], ["Sestertius", "", "309", "LIBERTAS PVBLICA S-C"], ["As", "", "370", "PAX AVGVST S-C"], ["Denarius", "", "5200", "VICTO RIA PR"], ["Sestertius", "", "245", "IMP T CAES DIVI VESP F AVG PM TR PPPCOS VIII"], ["Aureus", "", "3", "PAX ORBIS TERRARVM"]], "Vespasian": [["Aureus", "69", "15", "IVDAEA"], ["Denarius", "69", "5", "COS ITER TR POT"], ["Aureus", "", "293", "TITVS ET DOMITIAN CAESARES PRIN IVVEN"], ["Sestertius", "71", "427", "IVDAE A CAPTA"], ["Dupondius", "71", "476", "ROMA S-C"], ["Aureus", "", "357", "IMPCAES"], ["Sestertius", "72", "517", "PAX AVGVSTI S-C"]], "Titus": [["Aureus", "", "19", "TR P VIII IMP XV COS VII PP"], ["Denarius", "", "22a", "TR PIX IMP XV COS VIII PP"], ["Aureus", "", "26", "TR PIX IMP XV COS VIILPP"], ["Sestertius", "80", "98", "PROVIDENT AVGVST"], ["Dupondius", "80", "111", "CERES AVGVSTAS-C"], ["Sestertius", "80", "55a", "IMP T CAES DIVI VESP F AVG PM TR PPP COS VIII"], ["Denarius", "79", "246", "PRINCEPSIVVENTVTIS"]], "Domitian": [["Denarius", "81", "21", "TR PCOS VII DES VIII P P"], ["Sestertius", "81", "233", "TR P COS VII DES VIII PP S-C"], ["Dupondius", "85", "268", "VICTORIAE AVGVSTI S- C"], ["As", "85", "272", "SALVTI AVGVSTI S-C"], ["As", "87", "354b", "MONETA AVGVSTI S-C"], ["As", "88", "385", "COS XIIII"], ["Aureus", "89", "128", "GERMANICVS"], ["Denarius", "88", "132", "IMP XVII COS XIII CENS PPP"]], "Nerva": [["Denarius", "96", "3", "CONCORDIA EXERCITVVM"], ["Aureus", "97", "28", "FORTVNA AVGVST"], ["Denarius", "97", "16", "VEHICVLATIONE ITALIAE REMISSA"]], "Trajan": [["As", "", "434", "TR POTCOS IIIIPP S-C"], ["Aureus", "103", "93", "COS V PPSPQR OPTIMOPRINC"], ["Denarius", "106", "147", "COS V PPS PQR OPTIMO PRINC"], ["Denarius", "106", "223", "SPQR OPTIMO PRINCIPI"], ["Sestertius", "106", "549", "S PQR OPTIMOPRINCIPI SC"], ["Sestertius", "106", "575", "S PQ R OPTIMO PRINCIPI"], ["Sestertius", "107", "569", "SPQR OPTIMO PRINCIPI"], ["Aureus", "112", "247", "BASILICA VLPIA"]], "Hadrian": [["Aureus", "117", "34", "MATIDI- AE- AVG"], ["Aureus", "118", "46", "PM. TR PCOS II"], ["Sestertius", "119", "568", "PONT MAX TR PO"], ["Sestertius", "", "614a", "P MTR PCOS III"]], "Antoninus Pius": [["Sestertius", "139", "583", "MAVRETANIA S-C / COS II"], ["As", "140", "704c", "TR POTCOS III S-C"], ["Sestertius", "140", "642", "TIBERIS S-C"], ["Denarius", "140", "417a", "AVRELIVS CAESAR-AVG PII F COS"], ["Aureus", "141", "418b", "AVRELIVS CAESAR AVG PII F COS"], ["Denarius", "", "441", "DIVO PIO"]], "Marcus Aurelius": [["Denarius", "162", "59", "CONCORD AVG TR P XVII COS III"], ["Sestertius", "166", "946a", "CONG AVG IIIT TR PXXI IMP III COS"], ["Denarius", "168", "443", "ANTONINVS ET VERVS AVG REST"], ["Sestertius", "171", "1046", "IMP VI COS III SC PROVIDENTIA AVG"], ["Aureus", "176", "363", "TR P XXXI IMP VIII COS III P P"]], "Lucius Verus": [["Aureus", "161", "449", "CONCORDIAE AVGVSTOR COS II"], ["Sestertius", "161", "1302", "LIB AVGVSTOR TR PCOS I"], ["Aureus", "164", "512", "REX ARMEN DAT TR PIII IMPII-COS II"], ["Sestertius", "164", "1333", "FELIC AVG TR P VII"], ["Aureus", "163", "525", "TR P IIIT"], ["Sestertius", "163", "1397", "PAX TR P VI IMPIIII COS II"]], "Commodus": [["Denarius", "180", "9", "TR PV IMPIIII COS II PP"], ["Sestertius", "183", "418", "TR P VIIII IMP VI COS III PP SC"], ["Aureus", "185", "114", "PMTR PX"], ["Sestertius", "185", "453b", "VIRT AVG PMTRP X"], ["Denarius", "186", "130", "FID EXERC PMTRPXIIMPVIICOS VPP"], ["Aureus", "186", "464", "VICTORIAE FELICI"], ["Sestertius", "187", "500", "PM TR P XII IMP VIII COS VPP"]], "Septimius Severus": [["Aureus", "193", "14", "LEG XIII-GEM-M-V- / TRPCOS"], ["Aureus", "194", "28", "VICT AVG TR P II COS II"], ["Denarius", "", "418", "SAECVL FELICIT"], ["Denarius", "197", "82", "MVNIFICENTIA AVG"], ["Denarius", "200", "138", "PROFECT AVGG FEL"], ["Aureus", "201", "155a", "AETERNIT-IMPERI"], ["Aureus", "201", "161b", "IVLIA AVGVSTA"], ["Aureus", "", "178", "ADVENTVS AVGVSTOR"]], "Geta": [["Denarius", "", "506", "LSEPTIMIVS GETACAES"], ["Aureus", "201", "38", "PSEPT GETA CAES PONT"], ["Denarius", "199", "6", "CASTOR"], ["As", "205", "130", "PRINC IVVENT"], ["Denarius", "206", "41", "FELICIA / TEMPORA"], ["Denarius", "210", "69a", "PONTIF TR II COS II"], ["Sestertius", "210", "156a", "PONTIFTR PILCOS II"]], "Macrinus": [["Aureus", "217", "57", "FELICITAS. TEMPORVM"], ["Double denarius", "217", "77", "IOVI CONSERVATORI"], ["Denarius", "", "78", "LIBERALITAS AVG"], ["Denarius", "", "67", "FIDES MILITVM"], ["As", "", "154", "PONTIF MAX TR PII COS II PP S-C"], ["Aureus", "", "101", "PRINCIVVENTVTIS"], ["Denarius", "", "116", "SPES PVBLICA"], ["Sestertius", "", "211", "PRINC IVVENTVTIS S C"]], "Elagabalus": [["Aureus", "", "69", "FIDES EXERCITVS"], ["Denarius", "", "187", "CON COR DIA MILIT"], ["Denarius", "", "196", "SANCTO DEO SOLI ELAGABAL"], ["Denarius", "", "188", "FELICITAS TEMP"], ["Sestertius", "", "290", "PMTR PII COS PP / LIBERALAVGII / SC"], ["Double denarius", "", "149", "TEMPORVM FELICITAS"], ["Denarius", "220", "211", "CONCORDIA"], ["As", "219", "387", "CONCORDIA AETERNA / S C"]], "Severus Alexander": [["Aureus", "", "18", "PMTR PIICOS PP"], ["As", "", "498", "PMTR PVIIICOS IIIPP SC"], ["Sestertius", "229", "558", "IOVICONSERVATORI SC"], ["Denarius", "232", "254", "SPES PVBLICA"]], "Maximinus Thrax": [["Sestertius", "", "61", "PROVIDENTIA AVG S-C"], ["Denarius", "", "20", "CONSECRATIO / S C"], ["As", "", "12", "PRINC IVVENTVTIS"], ["Denarius", "", "4", "ROMAE AETERNAE"], ["Sestertius", "", "9", "PROVIDENTIA AVGG S-C"], ["Sestertius", "", "8", "VIRTVS AVGG S-C"], ["Double denarius", "", "10", "CONCORDIA AVGG"], ["Sestertius", "", "14", "LIBERALITAS AVGVSTORVM / SC"]], "Gordian III": [["Aureus", "", "40", "AEQVITAS AVG"], ["Double denarius", "241", "95", "VIRTVTI AVGVSTI"], ["Sestertius", "241", "314", "AETERNITAS AVGVSTI / S C"], ["Sestertius", "244", "165", "ADVENTVS AVGG SC"], ["Sestertius", "", "162a", "SAECVLARES AVGG S-C"], ["Sestertius", "", "203e", "CONCORDIA AVGG"], ["Double denarius", "248", "116b", "SAECVLARES AVGG"], ["Double denarius", "245", "219", "PRINCIPIIVVENT"]], "Trajan Decius": [["Double denarius", "249", "16c", "GENIVS EXERCITVS ILLVRICIANI"], ["Aureus", "250", "21", "PANNONIAE"], ["Double denarius", "250", "25", "FELICITAS SAECVLI S-C"], ["Double denarius", "251", "94", "CONSECRATIO"], ["Aureus", "250", "59a", "PVDICITIA AVG"], ["Double denarius", "249", "59b", "PVDICITIA / S C"], ["Double denarius", "", "143", "PIETAS AVGVSTORVM"], ["Double denarius", "", "147c", "PRINCIPI IVVENTVTIS"]], "Valerian I": [["Sestertius", "256", "161", "FIDES MILITVM S-C"], ["Aureus", "", "83", "LIBERALITAS AVGG III"]], "Gallienus": [["Double denarius", "", "334", "LEG II PART V"], ["Double denarius", "", "602", "PMTRPXIIIC VIPP"], ["Double denarius", "", "13", "SPES PVBLICA"], ["Double denarius", "", "11", "HERC DEVS ONIENSI"]], "Postumus": [["Double denarius", "", "307", "HERCVLI ROMANO AVG"], ["Double denarius", "", "317", "PACATOR ORBIS"], ["Double denarius", "", "9", "VICTORIA AVG"], ["Double denarius", "", "7", "CONCORDIA MILITVM"]], "Aurelian": [["Aureus", "", "15", "VIRTVS AVG"], ["Denarius", "274", "73", "VICTORIA AVG"], ["As", "274", "7", "IVNO REGINA / S"]], "Florian": [["Double denarius", "", "112", "PROVIDEN DEOR"]], "Probus": [["Double denarius", "281", "215", "VICTO RIA AVG"], ["Double denarius", "", "183", "ROMAE AETER"], ["Double denarius", "", "493", "PROVIDENT AVG"], ["Quinarius", "281", "262", "FELICIATEMPORA"]], "Diocletian": [["Aureus", "", "316", "JOVICONSERV ATORIAVG / SMA"], ["Aureus", "", "20", "VICTORIAE SAR- MATICAE / SMNI"], ["Follis", "", "19a", "GENIO POPVLI ROMANI HTA"], ["Quinarius", "", "128", "VIRTVS AVG"], ["Aureus", "", "102b", "VIRTV-S AVGG"], ["Aureus", "", "9", "HERCVLI VICTORI"], ["Follis", "", "147", "MEMORIA FELIX"], ["Follis", "", "35", "VENERI V ICTRICI"]], "Licinius I": [["Aureus", "", "817", "VBIQVE VICTORES / PTR"], ["Follis", "", "58", "CONSERVATO R AFRICAE SVAE"], ["Solidus", "", "175", "VICTORIA CONSTANTINI AVG / SMNC"], ["Follis", "", "197", "SPES REIP PVBLICAE / -HSIS"], ["Follis", "", "159", "SECVRITAS REIPVBLICAE"], ["Solidus", "", "74", "GLORIA REI PVBLICAE"]], "Valens": [["Solidus", "", "16b", "VOTAPV BLICA / S NE"], ["Solidus", "", "76", "RESTITVTOR REIPVBLICAE / SMTR"]]};
+const PL={"Valerian I":[1],"Gallienus":[1,2,3],"Valerian II":[4],"Saloninus":[5],"Claudius II":[5,6],"Quintillus":[6],"Aurelian":[7,8,9],"Tacitus":[9,10],"Florian":[10]};
+
+let LANG="en";try{LANG=localStorage.getItem("lang")||"en"}catch(e){}
+const T={"title": ["Roman Coin Identifier", "Roman Coin Identifier"], "intro": ["Compare your find with the emperors from Augustus to Theodosius. For 3rd-century emperors (Valerian to Florian), catalogue plates from RIC V.1 (1927) are included.", "Uporedi svoj nalaz s carevima od Avgusta do Teodosija. Za careve 3. veka (Valerijan do Florijan) tu su i tabele iz kataloga RIC V.1 iz 1927."], "search": ["Search emperor or letters from the legend", "Traži cara ili slova s natpisa"], "searchl": ["Search", "Pretraga"], "srcs": ["Image sources", "Izvori slika"], "zoomalt": ["Enlarged plate", "Uvećana tabla"], "nospace": ["Not enough storage left. Delete a photo.", "Nema više mesta za čuvanje. Obriši neku sliku."], "plate": ["Plate", "Tabla"], "chart": ["Emperor chart (source unknown)", "Tabela careva (izvor nepoznat)"], "mycoin": ["My coin", "Moj novčić"], "delimg": ["Delete photo", "Obriši sliku"], "noimg": ["No images yet. Add your own or search online.", "Još nema slika. Dodaj svoje ili ih potraži na internetu."], "tables": ["Catalogue plates (Webb, 1927)", "Tabele iz kataloga (Webb, 1927)"], "tapplate": ["Tap a plate to enlarge.", "Dodirni tablu za uvećanje."], "rev": ["Reverse types (from the catalogue)", "Tipovi reversa (iz kataloga)"], "ocr": ["Read by OCR from the Numismatica Ars Classica catalogue, Steinberg collection (1994). Letter errors are possible.", "Pročitano OCR-om iz kataloga Numismatica Ars Classica, zbirka Steinberg (1994). Moguće su greške u slovima."], "addimg": ["Add photo", "Dodaj sliku"], "gimg": ["Google images", "Google slike"], "img": ["photo", "slika"], "minehint": ["Add a photo of the obverse and compare it with every emperor.", "Dodaj sliku aversa pa je uporedi sa svakim carem."], "replace": ["Replace photo", "Zameni sliku"], "all": ["All", "Svi"], "emps": ["emperors", "careva"], "nores": ["No results. Try a shorter part of the name or remove the filter.", "Nema rezultata. Probaj kraći deo imena ili ukloni filter."], "ident": ["Emperor recognition", "Prepoznavanje cara"], "identbtn": ["Identify emperor", "Prepoznaj cara"], "nomq": ["Denomination of my coin:", "Nominacija mog novčića:"], "dk": ["Don't know", "Ne znam"], "nonom": ["No images of that denomination in the database.", "Nema slika te nominacije u bazi."], "best": ["Most similar emperors (approximate)", "Najsličniji carevi (okvirno)"], "besthint": ["Estimate based on appearance. The thumbnail is the database coin that looks most like yours, compare it yourself.", "Procena po izgledu. Sličica je novčić iz baze koji najviše liči na tvoj, uporedi ga sam."], "retry": ["Try again", "Pokušaj ponovo"], "loadpre": ["Loading recognition data…", "Učitavam podatke za prepoznavanje…"], "loadm": ["Loading model (takes a while the first time, needs internet)…", "Učitavam model (prvi put traje malo, treba internet)…"], "prep": ["Preparing the database… ", "Pripremam bazu careva… "], "firstonly": [" (first time only)", " (samo prvi put)"], "compare": ["Comparing your coin…", "Poredim tvoj novčić…"], "iderr": ["Recognition failed. Check your internet and try again.", "Prepoznavanje nije uspelo. Proveri internet i pokušaj ponovo."], "back": ["‹ Back", "‹ Nazad"], "nonomimg": ["There are no images by denomination for this emperor yet.", "Za ovog cara još nema slika po nominacijama."], "test": ["Test image, not for release", "Probna slika, nije za objavu"], "tapzoom": ["Tap an image to enlarge.", "Dodirni sliku za uvećanje."], "cr1": ["The small round portraits come from a chart of unknown source.", "Mali okrugli prikazi careva dolaze iz tabele nepoznatog izvora."], "cr2": ["Coin images by denomination come from Wikimedia Commons. The author and licence are shown under each image.", "Slike novčića po nominacijama dolaze sa Wikimedia Commons. Autor i licenca stoje ispod svake slike."]};
+const t=k=>T[k][LANG==="sr"?1:0];
+const EX={"Caracalla": ["Caracalla", "Furrowed brow, short hair. Introduced the antoninianus in AD 215."], "Elagabalus": ["Elagabalus", "Young man with a round face, sometimes a thin moustache. Silver antoniniani."], "Severus Alexander": ["Severus Alexander", "Young, soft profile, short hair."], "Maximinus Thrax": ["Maximinus Thrax", "Huge jaw and a pronounced chin line, sloping forehead."], "Gordian III": ["Gordian III", "Full-faced youth, round profile."], "Philip I": ["Philip I the Arab", "Short beard, serious and muscular face."], "Trajan Decius": ["Trajan Decius", "Wrinkled brow, aged, harsh expression."], "Valerian I": ["Valerian I", "Old man with a short, thick beard."], "Gallienus": ["Gallienus", "Mostly clean-shaven, narrow profile, long nose; sometimes a short beard."], "Postumus": ["Postumus", "Gallic Empire, thick beard, strong profile."], "Claudius II": ["Claudius II Gothicus", "Short beard, strong neck, soldierly face."], "Quintillus": ["Quintillus", "Very similar to his brother Claudius II; ruled only a few months."], "Aurelian": ["Aurelian", "Short beard, sharp features, often with the Sun on the reverse."], "Tacitus": ["Tacitus", "Old man with a long, thick beard."], "Probus": ["Probus", "Strong jaw, short hair; often a helmet or shield on the obverse."], "Carinus": ["Carinus", "Young, full cheeks."], "Numerian": ["Numerian", "Young man, soft round cheeks."], "Tetricus II": ["Tetricus II", "A boy; the coins are often crudely struck."], "Diocletian": ["Diocletian", "Square face, short beard, strong jawline."], "Maximian": ["Maximian", "Bull neck, strong jaw, rough features."], "Constantine I": ["Constantine I", "Smooth face and a sharp chin line. Struck folles, not antoniniani."], "Augustus": ["Augustus", "Idealised, ever-youthful profile, short hair with comma-shaped locks."], "Tiberius": ["Tiberius", "Elongated profile, hair long to the neck."], "Caligula": ["Caligula", "Thin face, hollow temples."], "Claudius": ["Claudius", "Aged, soft face."], "Nero": ["Nero", "Thick neck, double chin, curls."], "Galba": ["Galba", "Old, bald, hooked nose."], "Otho": ["Otho", "Wig-like hairstyle, rarely preserved."], "Vitellius": ["Vitellius", "Fleshy face, double chin."], "Vespasian": ["Vespasian", "Wrinkled, bald, stern expression."], "Titus": ["Titus", "Curly hair, strong neck."], "Domitian": ["Domitian", "Small nose, curly hair."], "Nerva": ["Nerva", "Aged, prominent nose, hollow cheeks."], "Trajan": ["Trajan", "Straight fringe over the forehead, strong jaw."], "Hadrian": ["Hadrian", "First emperor with a beard: curls and a short thick beard."], "Antoninus Pius": ["Antoninus Pius", "Regular profile, short beard, calm expression."], "Marcus Aurelius": ["Marcus Aurelius", "Thick curly beard, serious expression."], "Lucius Verus": ["Lucius Verus", "Long curly beard, abundant hair."], "Commodus": ["Commodus", "Curls and a short beard; later shown with a lion skin."], "Pertinax": ["Pertinax", "Old man, curly beard."], "Didius Julianus": ["Didius Julianus", "Short reign, rare coins."], "Septimius Severus": ["Septimius Severus", "Forked beard, curly hair."], "Geta": ["Geta", "Young man with short hair, sometimes a short beard."], "Macrinus": ["Macrinus", "Short beard, serious expression."], "Diadumenian": ["Diadumenian", "A boy, Caesar."], "Volusian": ["Volusian", "Younger man, round face."], "Hostilian": ["Hostilian", "A boy, Caesar."], "Herennius Etruscus": ["Herennius Etruscus", "Young man, features similar to his father Decius."], "Valerian II": ["Valerian II", "Young Caesar."], "Saloninus": ["Saloninus", "A boy, son of Gallienus."], "Victorinus": ["Victorinus", "Gallic Empire, moustache and short beard."], "Tetricus I": ["Tetricus I", "Gallic Empire, moustache, often crude coinage."], "Carus": ["Carus", "Full cheeks, strong neck (to be verified)."], "Carausius": ["Carausius", "Britain, short beard."], "Allectus": ["Allectus", "Britain, smooth face."], "Constantius I": ["Constantius I Chlorus", "Smooth face, narrow jaw."], "Galerius": ["Galerius", "Powerful face, thick neck."], "Licinius I": ["Licinius I", "Smooth face, stern expression."], "Constantine II": ["Constantine II", "Young, diadem on the head."], "Constantius II": ["Constantius II", "Diadem with pearls."], "Constans": ["Constans", "Young, diadem with pearls."], "Julian II": ["Julian the Apostate", "Philosopher's beard, the only emperor with such a beard in the 4th century."], "Valentinian I": ["Valentinian I", "Diadem, upright face."], "Valens": ["Valens", "Diadem, round face."], "Gratian": ["Gratian", "Young, diadem."], "Theodosius I": ["Theodosius I", "Diadem, bold features."], "Florian": ["Florian", "Ruled about 3 months, similar to Tacitus (to be verified)."]};
+const BLX={en:["Clean-shaven","Short beard","Beard"],sr:["Bez brade","Kratka brada","Brada"]};
+const nm=e=>LANG==="sr"?e[0]:(EX[e[1]]||[e[1]])[0];
+const ds=e=>LANG==="sr"?e[4]:(EX[e[1]]||[0,e[4]])[1];
+const yr=e=>LANG==="sr"?e[2]:e[2].replace("27. pre n.e.–14.","27 BC–AD 14");
+const sub=e=>LANG==="sr"?e[1]+", "+e[2]:yr(e);
+const NOMX={"en": {"aureus": "Aureus", "antoninijan": "Antoninianus", "denarij": "Denarius", "sestercij": "Sestertius", "dupondije": "Dupondius", "as": "As", "follis": "Follis", "solidus": "Solidus", "siliqua": "Siliqua", "centenionalis": "Centenionalis", "argenteus": "Argenteus", "cistophorus": "Cistophorus", "quadrans": "Quadrans", "quinarius": "Quinarius"}, "sr": {"aureus": "Aureus", "antoninijan": "Antoninijan", "denarij": "Denarijus", "sestercij": "Sestercijus", "dupondije": "Dupondijus", "as": "As", "follis": "Follis", "solidus": "Solidus", "siliqua": "Siliqua", "centenionalis": "Centenionalis", "argenteus": "Argenteus", "cistophorus": "Kistofor", "quadrans": "Kvadrans", "quinarius": "Kvinarijus"}};
+const nomn=n=>NOMX[LANG][n]||n;
+const cntw=n=>LANG==="sr"?(n%10===1&&n%100!==11?"slika":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"slike":"slika")):(n===1?"image":"images");
+function credits(){$("crl").innerHTML=Object.keys(IMG).map(k=>IMG[k].map(x=>`<p><b>${k}</b>: ${x[1]} · <a href="${x[2]}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`).join("")).join("")+bustCredits()+"<p>"+t("cr1")+"</p><p>"+t("cr2")+"</p>"}
+function applyLang(){document.documentElement.lang=LANG;document.title=t("title");
+$("intro").textContent=t("intro");$("q").placeholder=t("search");$("q").setAttribute("aria-label",t("searchl"));$("srcs").textContent=t("srcs");
+$("zm").querySelector("img").alt=t("zoomalt");
+$("lang").innerHTML=["en","sr"].map(l=>`<button data-a="lg" data-n="${l}" class="${LANG===l?"on":""}">${l.toUpperCase()}</button>`).join("")+(location.hash==="#admin"?`<button data-a="build">Build</button>`:"");credits()}
+const Y=e=>{const m=e[2].match(/\d+/);return(/pre n\.e\./.test(e[2])?-1:1)*+m[0]};
+E.forEach((e,i)=>e.id=i);E.sort((a,b)=>Y(a)-Y(b));
+let S={q:"",b:-1,open:null,mine:null,ph:{},v:0,car:null,nom:null,nomf:"",qv:null,db:null};
+try{S.ph=JSON.parse(localStorage.getItem("ph")||"{}");S.mine=localStorage.getItem("mine")}catch(e){}
+const $=id=>document.getElementById(id);
+function toast(m){const t=$("t");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
+function save(){try{localStorage.setItem("ph",JSON.stringify(S.ph));if(S.mine)localStorage.setItem("mine",S.mine);else localStorage.removeItem("mine")}catch(e){toast(t("nospace"))}}
+function shrink(f){return new Promise(r=>{const im=new Image,u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL("image/jpeg",.72))};im.src=u})}
+function detail(e,i){const ph=S.ph[i]||[];
+const pl=(PL[e[1]]||[]).map(n=>`<figure class="pl"><img src="${PLATES[n]}" data-a="zoom" data-n="${n}" alt="${t("plate")} ${n}"><figcaption>RIC V.1, ${t("plate").toLowerCase()} ${n}</figcaption></figure>`).join("");
+const ty=(TY[e[1]]||[]).map(x=>`<li>${x[0]==="Double denarius"?"Antoninianus":x[0]}${x[1]?", "+x[1]:""} · RIC ${x[2]} · ${x[3]}</li>`).join("");
+const stat=(IMG[e[1]]||[]).map(x=>`<figure><img src="${x[0]}" alt="${nm(e)}"><figcaption>${x[1]}</figcaption></figure>`).join("")+(CHART[e[1]]?`<figure><img src="${CHART[e[1]]}" alt="${nm(e)}"><figcaption>${t("chart")}</figcaption></figure>`:"");
+const strip=stat+(S.mine?`<figure class="m"><img src="${S.mine}" alt="${t("mycoin")}"><figcaption>${t("mycoin")}</figcaption></figure>`:"")+ph.map((p,k)=>`<figure><img src="${p}" alt="${nm(e)}"><button class="x" data-a="del" data-i="${i}" data-k="${k}" aria-label="${t("delimg")}">×</button><figcaption>${nm(e)}</figcaption></figure>`).join("");
+return `<div class="d"><p>${ds(e)}</p><p class="lg">${e[5]}</p>${strip?`<div class="st">${strip}</div>`:`<p>${t("noimg")}</p>`}${pl?`<p class="lg" style="margin-top:12px">${t("tables")}</p><div class="st">${pl}</div><p style="font-size:13px;color:var(--mu)">${t("tapplate")}</p>`:""}${ty?`<p class="lg" style="margin-top:12px">${t("rev")}</p><ul class="ty">${ty}</ul><p style="font-size:12px;color:var(--mu)">${t("ocr")}</p>`:""}<div class="row"><label class="btn">${t("addimg")}<input type="file" accept="image/*" multiple data-i="${i}"></label><a class="btn g" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e[1]+" roman coin")}">${t("gimg")}</a><a class="btn g" target="_blank" rel="noopener" href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(e[1]+" coin")}&ns6=1">Wikimedia</a></div></div>`}
+function render(){
+$("home").hidden=S.v!==0;$("scr").hidden=S.v===0;
+if(S.v!==0){$("scr").innerHTML=scrHTML();return}
+$("res").innerHTML=resHTML();
+$("mine").innerHTML=`<div class="th">${S.mine?`<img src="${S.mine}" alt="">`:t("img")}</div><div><b>${t("mycoin")}</b><p>${t("minehint")}</p><label class="btn">${S.mine?t("replace"):t("addimg")}<input type="file" accept="image/*" data-i="mine"></label></div>`;
+$("f").innerHTML=[[t("all"),-1],...BLX[LANG].map((l,n)=>[l,n])].map(([l,n])=>`<button data-a="b" data-n="${n}" class="${S.b===n?"on":""}">${l}</button>`).join("");
+const q=S.q.toLowerCase();
+const L=E.map(e=>[e,e.id]).filter(([e])=>(S.b<0||e[3]===S.b)&&(!q||(e[0]+e[1]+e[5]+e[2]).toLowerCase().includes(q)));
+$("cnt").textContent=L.length+" "+t("emps");
+$("list").innerHTML=L.map(([e,i])=>{const ph=S.ph[i]||[];return `<article class="c"><button class="h" data-a="t" data-i="${i}"><span class="av">${(ph[0]||CHART[e[1]]||(IMG[e[1]]&&IMG[e[1]][0][0]))?`<img src="${ph[0]||CHART[e[1]]||IMG[e[1]][0][0]}" alt="">`:nm(e)[0]}</span><span class="hd"><b>${nm(e)}</b><i>${sub(e)}</i></span><span class="bd">${BLX[LANG][e[3]]}</span></button></article>`}).join("")||`<p class="sub">${t("nores")}</p>`}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+if(a==="zoom"){const z=$("zm"),im=z.querySelector("img");im.className="";im.src=PLATES[b.dataset.n];z.style.alignItems="";z.style.justifyContent="";z.style.display="flex";z.scrollTop=0;return}
+if(a==="zi"){const z=$("zm"),im=z.querySelector("img");im.className="fit";im.src=b.dataset.src;z.style.alignItems="center";z.style.justifyContent="center";z.style.display="flex";return}
+if(a==="build"){buildEmb();return}
+if(a==="lg"){LANG=b.dataset.n;try{localStorage.setItem("lang",LANG)}catch(e){}applyLang();render();return}
+if(a==="bk"){history.back();return}
+if(a==="nm"){nav(2,S.car,b.dataset.n);return}
+if(a==="nf"){S.nomf=b.dataset.n;rescore();return}
+if(a==="zx"){$("zm").style.display="none";return}
+if(a==="idf"){identify();return}
+if(a==="go"){nav(1,+b.dataset.i);return}
+if(a==="t"){nav(1,+b.dataset.i);return}
+if(a==="b"){S.b=+b.dataset.n}
+else if(a==="del"){S.ph[b.dataset.i].splice(+b.dataset.k,1);save()}
+render()});
+$("q").addEventListener("input",e=>{S.q=e.target.value;render()});
+document.addEventListener("change",async ev=>{const inp=ev.target;if(inp.type!=="file")return;const id=inp.dataset.i;
+for(const f of inp.files){const d=await shrink(f);if(id==="mine")S.mine=d;else(S.ph[id]=S.ph[id]||[]).push(d)}
+save();render();if(id==="mine"&&S.mine){S.res=null;identify()}});
+
+/* ===== Prepoznavanje cara po slici ===== */
+const EN={};E.forEach(e=>EN[e[1]]=e);
+function loadJS(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>no(new Error("net"));document.head.appendChild(s)})}
+let MN=null;
+async function getModel(){if(MN)return MN;
+if(!window.tf)await loadJS("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js");
+if(!window.mobilenet)await loadJS("https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js");
+MN=await mobilenet.load({version:2,alpha:1.0});return MN}
+function loadImg(src){return new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src})}
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open("cn",1);r.onupgradeneeded=()=>r.result.createObjectStore("e");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function idbGet(k){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("e").objectStore("e").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function idbSet(k,v){try{const d=await idb();await new Promise(ok=>{const t=d.transaction("e","readwrite");t.objectStore("e").put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()})}catch(e){}}
+function prep(img,ang){const N=224,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d",{willReadFrequently:true});
+const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=Math.min(w,h);
+x.fillStyle="#808080";x.fillRect(0,0,N,N);x.translate(N/2,N/2);x.rotate((ang||0)*Math.PI/180);
+x.drawImage(img,w/h>1.5?0:(w-s)/2,(h-s)/2,s,s,-N/2,-N/2,N,N);x.setTransform(1,0,0,1,0,0);
+const d=x.getImageData(0,0,N,N),p=d.data,R=N/2,g=new Float32Array(N*N);let sum=0,n=0;
+for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){const i=y*N+xx;g[i]=.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2];if((xx-R)**2+(y-R)**2<=R*R*.9){sum+=g[i];n++}}
+const m=sum/n;let v=0;
+for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){if((xx-R)**2+(y-R)**2<=R*R*.9){v+=(g[y*N+xx]-m)**2}}
+const sd=Math.sqrt(v/n)||1;
+for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){const i=y*N+xx,o=((xx-R)**2+(y-R)**2<=R*R*.9)?Math.max(0,Math.min(255,128+(g[i]-m)/sd*45)):128;p[i*4]=p[i*4+1]=p[i*4+2]=o;p[i*4+3]=255}
+x.putImageData(d,0,0);return c}
+async function embed(m,img,ang){const t=m.infer(prep(img,ang),true);const v=Float32Array.from(await t.data());t.dispose();let n=0;for(let i=0;i<v.length;i++)n+=v[i]*v[i];n=Math.sqrt(n)||1;for(let i=0;i<v.length;i++)v[i]/=n;return v}
+function refList(){const r=[];Object.keys(EN).forEach(n=>{
+if(typeof CHART!=="undefined"&&CHART[n])r.push({n,m:"",s:CHART[n]});
+((typeof IMG!=="undefined"&&IMG[n])||[]).forEach(x=>r.push({n,m:"",s:x[0]}));
+const b=(typeof BAZA!=="undefined"&&BAZA[n])||{};
+Object.keys(b).forEach(m=>b[m].forEach(x=>r.push({n,m,s:"baza/"+n.replace(/ /g,"_")+"/"+m+"/"+x.f})))});return r}
+function setBusy(t){S.busy=t;$("res").innerHTML=resHTML()}
+let working=false;
+async function identify(){
+if(working||!S.mine)return;working=true;S.res=null;S.qv=null;
+try{
+setBusy(t("loadm"));
+const m=await getModel();
+const refs=refList();
+const sig=sigOf(refs);
+let db=await idbGet("emb");if(db&&db.sig!==sig)db=null;
+if(!db){setBusy(t("loadpre"));db=await loadPre(refs,sig);if(db)await idbSet("emb",db)}
+if(!db){
+db={sig,d:[]};let k=0;
+for(const r of refs){
+setBusy(t("prep")+(++k)+"/"+refs.length+t("firstonly"));
+const im=await loadImg(r.s);if(im){try{db.d.push({n:r.n,m:r.m,s:r.s,v:await embed(m,im,0)})}catch(e){}}
+await new Promise(r=>setTimeout(r,0))}
+await idbSet("emb",db)}
+S.db=db;
+setBusy(t("compare"));
+const qi=await loadImg(S.mine);if(!qi)throw new Error("img");
+S.qv=[];for(const a of [0,45,90,135,180,225,270,315]){S.qv.push(await embed(m,qi,a))}score();
+}catch(e){toast(t("iderr"))}
+S.busy=null;working=false;$("res").innerHTML=resHTML()}
+function score(){const best={};
+for(const r of S.db.d){if(S.nomf&&r.m!==S.nomf)continue;let d=-9;
+for(const qv of S.qv){let t=0;for(let i=0;i<qv.length;i++)t+=qv[i]*r.v[i];if(t>d)d=t}
+if(!(r.n in best)||d>best[r.n].s)best[r.n]={n:r.n,s:d,i:r.s}}
+S.res=Object.values(best).sort((a,b)=>b.s-a.s).slice(0,5)}
+function rescore(){if(S.qv&&S.db){score();$("res").innerHTML=resHTML()}}
+const sigOf=refs=>"v3:"+refs.length+":"+refs.reduce((a,r)=>a+r.s.length,0);
+async function loadPre(refs,sig){try{
+const j=await(await fetch("emb.json",{cache:"no-cache"})).json();if(j.sig!==sig)return null;
+const r2=await fetch("emb.bin",{cache:"no-cache"});if(!r2.ok)return null;
+const b=new Int8Array(await r2.arrayBuffer()),D=j.dim;if(b.length!==j.idx.length*D)return null;
+const d=[];for(let k=0;k<j.idx.length;k++){const r=refs[j.idx[k]],v=new Float32Array(D),sc=j.sc[k]/127;for(let i=0;i<D;i++)v[i]=b[k*D+i]*sc;d.push({n:r.n,m:r.m,s:r.s,v:v})}
+return{sig:sig,d:d}}catch(e){return null}}
+async function buildEmb(){try{
+setBusy(t("loadm"));const m=await getModel(),refs=refList(),sig=sigOf(refs),idx=[],sc=[],rows=[];
+for(let ri=0;ri<refs.length;ri++){setBusy("Build "+(ri+1)+"/"+refs.length);
+const im=await loadImg(refs[ri].s);if(!im)continue;let v;try{v=await embed(m,im,0)}catch(e){continue}
+let mx=0;for(let i=0;i<v.length;i++)mx=Math.max(mx,Math.abs(v[i]));mx=mx||1;
+const q=new Int8Array(v.length);for(let i=0;i<v.length;i++)q[i]=Math.round(v[i]/mx*127);
+idx.push(ri);sc.push(mx);rows.push(q);await new Promise(r=>setTimeout(r,0))}
+const D=rows[0].length,bin=new Int8Array(rows.length*D);rows.forEach((q,i)=>bin.set(q,i*D));
+const u1=URL.createObjectURL(new Blob([JSON.stringify({sig:sig,dim:D,idx:idx,sc:sc})],{type:"application/json"})),u2=URL.createObjectURL(new Blob([bin],{type:"application/octet-stream"}));
+S.busy=null;$("res").innerHTML=`<div class="mine" style="display:block"><p>Done: ${idx.length}</p><a class="btn" download="emb.json" href="${u1}">emb.json</a> <a class="btn" download="emb.bin" href="${u2}">emb.bin</a></div>`
+}catch(e){setBusy("Build failed: "+e.message)}}
+function thumbUrl(e){const ph=S.ph[e.id]||[];if(ph[0])return ph[0];if(typeof CHART!=="undefined"&&CHART[e[1]])return CHART[e[1]];
+if(typeof IMG!=="undefined"&&IMG[e[1]]&&IMG[e[1]][0])return IMG[e[1]][0][0];
+const n=noms(e);return n.length?bp(e,n[0][0],n[0][1][0].f):""}
+function resHTML(){
+if(S.busy)return `<div class="mine"><p>${S.busy}</p></div>`;
+if(!S.mine)return "";
+if(!S.qv)return `<div class="mine"><div><b>${t("ident")}</b><button class="btn" data-a="idf">${t("identbtn")}</button></div></div>`;
+const av=(e,r)=>{const u=(r&&r.i)||thumbUrl(e);return u?`<img src="${u}" alt="">`:e[0][0]};
+const chips=`<p>${t("nomq")}</p><div class="f">`+[["",t("dk")]].concat(NORD.map(n=>[n,nomn(n)])).map(([n,l])=>`<button data-a="nf" data-n="${n}" class="${S.nomf===n?"on":""}">${l}</button>`).join("")+`</div>`;
+const list=S.res&&S.res.length?S.res.map(r=>{const e=EN[r.n];return `<article class="c" style="margin:8px 0 0"><button class="h" data-a="go" data-i="${e.id}"><span class="av">${av(e,r)}</span><span class="hd"><b>${nm(e)}</b><i>${sub(e)}</i></span><span class="bd">${Math.round(r.s*100)}%</span></button></article>`}).join(""):`<p>${t("nonom")}</p>`;
+return `<div class="mine" style="display:block"><b>${t("best")}</b><p>${t("besthint")}</p>${list}${chips}<button class="btn g" data-a="idf">${t("retry")}</button></div>`}
+/* ===== Ekrani: car i nominacija ===== */
+const NOMN={aureus:"Aureus",antoninijan:"Antoninijan",denarij:"Denarijus",sestercij:"Sestercijus",dupondije:"Dupondijus",as:"As",follis:"Follis",solidus:"Solidus",siliqua:"Siliqua",centenionalis:"Centenionalis",argenteus:"Argenteus",cistophorus:"Kistofor",quadrans:"Kvadrans",quinarius:"Kvinarijus"};
+const NORD=Object.keys(NOMN);
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bp=(e,nom,f)=>"baza/"+e[1].replace(/ /g,"_")+"/"+nom+"/"+f;
+function noms(e){const b=(typeof BAZA!=="undefined"&&BAZA[e[1]])||{};return NORD.filter(n=>b[n]&&b[n].length).map(n=>[n,b[n]])}
+function nav(v,car,nom){S.v=v;S.car=car;S.nom=nom||null;history.pushState({v:v,car:car,nom:S.nom},"");render();window.scrollTo(0,0)}
+window.addEventListener("popstate",ev=>{const st=ev.state||{v:0};S.v=st.v||0;S.car=st.car;S.nom=st.nom||null;render()});
+history.replaceState({v:0},"");
+
+/* ===== Medaljon cara i biografija ===== */
+T.photo=["Bust photo","Fotografija biste"];
+const bioOf=e=>{const b=(typeof BIO!=="undefined"&&BIO[e[1]])||null;return b?b[LANG==="sr"?0:1]:""};
+const bustOf=e=>(typeof BISTA!=="undefined"&&BISTA[e[1]])||null;
+function bustCredits(){if(typeof BISTA==="undefined")return "";return Object.keys(BISTA).map(k=>{const x=BISTA[k];return `<p><b>${esc(k)}</b> (${t("photo").toLowerCase()}): ${esc(x.a)} · ${esc(x.l)} · <a href="${esc(x.u)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`}).join("")}
+function wreath(){const cx=150,cy=138,R=106;let o="";
+for(const s of [-1,1])for(let i=0;i<14;i++){const th=(16+i*10.4)*Math.PI/180,x=cx+s*R*Math.sin(th),y=cy+R*Math.cos(th),
+ang=Math.atan2(-Math.sin(th),s*Math.cos(th))*180/Math.PI,k=1-i*.035;
+[[26,"#7a3a33",6],[-26,"#652c27",-5]].forEach(([d,c,off])=>{const px=x+s*off*Math.sin(th),py=y+off*Math.cos(th);o+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(15*k).toFixed(1)}" ry="${(5.6*k).toFixed(1)}" fill="${c}" stroke="#3f1a17" stroke-width=".8" transform="rotate(${(ang+d).toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`})}
+return o}
+function medal(e){const b=bustOf(e),fb=thumbUrl(e),src=b?"bista/"+b.f:fb;
+const txt=(nm(e)+"  ·  "+yr(e)).toUpperCase(),fs=Math.max(9,Math.min(16,225/(txt.length*.68)));
+const img=src?`<img class="bust" src="${esc(src)}" data-fb="${esc(fb)}" alt="${esc(nm(e))}" onerror="this.onerror=null;if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0)this.src=this.dataset.fb;else this.style.visibility='hidden'">`:`<div class="bust">${esc(nm(e)[0])}</div>`;
+return `<div class="medal">${img}<svg viewBox="0 0 300 300" aria-hidden="true">${wreath()}
+<circle cx="150" cy="138" r="94" fill="none" stroke="#b78a3c" stroke-width="6"/><circle cx="150" cy="138" r="91" fill="none" stroke="#5b3d12" stroke-width="1.5"/>
+<path d="M30 238 Q150 270 270 238 L262 250 L270 262 Q150 294 30 262 L38 250 Z" fill="#8a6a2a" stroke="#4a3510" stroke-width="1.5"/>
+<path id="rb" d="M44 255 Q150 287 256 255" fill="none"/>
+<text font-family="Georgia,serif" font-weight="700" font-size="${fs.toFixed(1)}" fill="#f6ecd0" text-anchor="middle" letter-spacing=".6"><textPath href="#rb" startOffset="50%">${esc(txt)}</textPath></text></svg></div>`}
+function hero(e){const b=bustOf(e),bi=bioOf(e);
+return `<div class="hero">${medal(e)}<p class="yrs">${sub(e)}</p>${bi?`<p class="bio">${esc(bi)}</p>`:""}${b?`<p class="cap">${t("photo")}: ${esc(b.a)} · ${esc(b.l)} · <a href="${esc(b.u)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:""}</div>`}
+function scrHTML(){
+const e=E.find(x=>x.id===S.car);if(!e)return "";
+const bar=`<div class="bar"><button class="bk" data-a="bk">${t("back")}</button><h2>${S.v===2?nomn(S.nom):nm(e)}</h2></div>`;
+if(S.v===1){const ns=noms(e);
+return bar+hero(e)+(ns.length?ns.map(([n,l])=>`<article class="c"><button class="h" data-a="nm" data-n="${n}"><span class="av"><img src="${bp(e,n,l[0].f)}" alt=""></span><span class="hd"><b>${nomn(n)}</b><i>${l.length} ${cntw(l.length)}</i></span><span class="bd">›</span></button></article>`).join(""):`<p class="sub">${t("nonomimg")}</p>`)+detail(e,e.id)}
+const l=((typeof BAZA!=="undefined"&&BAZA[e[1]])||{})[S.nom]||[];
+return bar+`<p class="sub">${nm(e)}, ${e[1]}</p><div class="gal">`+l.map(x=>{const u=bp(e,S.nom,x.f);return `<figure><img src="${u}" loading="lazy" data-a="zi" data-src="${u}" alt="${esc(nm(e))}, ${nomn(S.nom)}"><figcaption>${x.u?`${esc(x.a)} · ${esc(x.l)} · <a href="${esc(x.u)}" target="_blank" rel="noopener">${x.u.includes("wikimedia")?"Wikimedia Commons":"OCRE"}</a>`:t("test")}</figcaption></figure>`}).join("")+`</div><p class="sub" style="margin-top:12px">${t("tapzoom")}</p>`}
+render();
+applyLang();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}})}
+</script></body></html>
